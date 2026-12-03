@@ -88,8 +88,199 @@ const hookTrainsCatalog = async () => {
     }
 };
 
+const hookUserBookings = async () => {
+    const listEl = document.getElementById('bookings-list');
+    const loadingEl = document.getElementById('bookings-loading');
+    const emptyEl = document.getElementById('bookings-empty');
+    const errorEl = document.getElementById('bookings-error');
+
+    if (!listEl) {
+        return;
+    }
+
+    try {
+        const response = await fetch('/api/bookings/mine');
+        if (!response.ok) {
+            throw new Error(`Failed to load bookings (${response.status})`);
+        }
+
+        const { bookings = [] } = await response.json();
+        const fragment = document.createDocumentFragment();
+
+        bookings.forEach((booking) => {
+            const item = document.createElement('li');
+            item.className = 'dashboard-booking';
+
+            const title = document.createElement('h3');
+            const link = document.createElement('a');
+            link.href = `/trips/confirmation/${encodeURIComponent(booking.id)}`;
+            link.textContent = `Booking ${booking.id}`;
+            title.append(link);
+
+            const meta = document.createElement('p');
+            meta.className = 'booking-meta';
+            const travelDay = booking.selectedDay || 'Travel date unavailable';
+            const ticketClass = booking.ticketClass || 'Ticket class unavailable';
+            const bookedDate = booking.createdAt
+                ? new Date(booking.createdAt).toLocaleDateString()
+                : 'Booking date unavailable';
+            meta.textContent = `${travelDay} | ${ticketClass} | ${booking.passengerCount} passenger(s) | Booked ${bookedDate}`;
+
+            const passengers = document.createElement('p');
+            passengers.textContent = (booking.passengers || [])
+                .map(({ firstName, lastName }) => `${firstName || ''} ${lastName || ''}`.trim())
+                .filter(Boolean)
+                .join(', ');
+
+            item.append(title, meta);
+            if (passengers.textContent) {
+                item.append(passengers);
+            }
+            fragment.append(item);
+        });
+
+        listEl.replaceChildren(fragment);
+        if (emptyEl) {
+            emptyEl.hidden = bookings.length !== 0;
+        }
+    } catch {
+        if (errorEl) {
+            errorEl.hidden = false;
+            errorEl.textContent = 'Unable to load your bookings right now. Please try again later.';
+        }
+    } finally {
+        if (loadingEl) {
+            loadingEl.hidden = true;
+        }
+    }
+};
+
+const hookTripSchedules = () => {
+    const schedulesEl = document.querySelector('.route-schedules[data-trip-id]');
+    if (!schedulesEl) {
+        return;
+    }
+
+    const tripId = schedulesEl.dataset.tripId;
+    const monthSelect = document.getElementById('schedule-month');
+    const listEl = document.getElementById('schedules-list');
+    const templateEl = document.getElementById('schedule-card-template');
+    const loadingEl = document.getElementById('schedules-loading');
+    const errorEl = document.getElementById('schedules-error');
+    const emptyEl = document.getElementById('schedules-empty');
+
+    const loadSchedules = async () => {
+        loadingEl.hidden = false;
+        errorEl.hidden = true;
+        emptyEl.hidden = true;
+        listEl.replaceChildren();
+
+        const month = monthSelect ? monthSelect.value : '';
+        const url = `/api/trips/${encodeURIComponent(tripId)}/schedules${month ? `?month=${encodeURIComponent(month)}` : ''}`;
+
+        try {
+            const response = await fetch(url);
+            if (!response.ok) {
+                throw new Error(`Failed to load schedules (${response.status})`);
+            }
+
+            const { schedules = [] } = await response.json();
+            const fragment = document.createDocumentFragment();
+
+            schedules.forEach((schedule) => {
+                const card = templateEl.content.cloneNode(true);
+                card.querySelector('[data-field="departure"]').textContent = schedule.departureTime;
+                card.querySelector('[data-field="arrival"]').textContent = schedule.arrivalTime;
+
+                const daysEl = card.querySelector('[data-field="days"]');
+                (schedule.daysOfWeek || []).forEach((day) => {
+                    const badge = document.createElement('span');
+                    badge.className = 'day-badge';
+                    badge.textContent = day.substring(0, 3);
+                    daysEl.append(badge);
+                });
+
+                card.querySelector('[data-field="booking-link"]').href = `/trips/booking/${encodeURIComponent(schedule.id)}`;
+                fragment.append(card);
+            });
+
+            listEl.replaceChildren(fragment);
+            emptyEl.hidden = schedules.length !== 0;
+        } catch {
+            errorEl.hidden = false;
+            errorEl.textContent = 'Unable to load schedules right now.';
+        } finally {
+            loadingEl.hidden = true;
+        }
+    };
+
+    if (monthSelect) {
+        monthSelect.addEventListener('change', loadSchedules);
+    }
+    loadSchedules();
+};
+
+const hookAdminBookings = async () => {
+    const listEl = document.getElementById('bookings-admin-list');
+    if (!listEl) {
+        return;
+    }
+
+    const loadingEl = document.getElementById('bookings-admin-loading');
+    const errorEl = document.getElementById('bookings-admin-error');
+
+    try {
+        const response = await fetch('/api/bookings');
+        if (!response.ok) {
+            throw new Error(`Failed to load bookings (${response.status})`);
+        }
+
+        const { bookings = [] } = await response.json();
+        listEl.innerHTML = '';
+
+        bookings.forEach((booking) => {
+            const row = document.createElement('tr');
+            const values = [
+                booking.id,
+                booking.selectedDay || '',
+                booking.ticketClass || '',
+                Array.isArray(booking.passengers) ? booking.passengers.length : 0,
+                booking.createdAt ? new Date(booking.createdAt).toLocaleDateString() : ''
+            ];
+
+            values.forEach((value) => {
+                const cell = document.createElement('td');
+                cell.textContent = value;
+                row.append(cell);
+            });
+            listEl.append(row);
+        });
+
+        if (bookings.length === 0) {
+            const row = document.createElement('tr');
+            const cell = document.createElement('td');
+            cell.colSpan = 5;
+            cell.textContent = 'No bookings found.';
+            row.append(cell);
+            listEl.append(row);
+        }
+    } catch {
+        if (errorEl) {
+            errorEl.hidden = false;
+            errorEl.textContent = 'Unable to load bookings right now.';
+        }
+    } finally {
+        if (loadingEl) {
+            loadingEl.hidden = true;
+        }
+    }
+};
+
 document.addEventListener('DOMContentLoaded', () => {
     hookRegionSorter();
     hookSeasonSorter();
     hookTrainsCatalog();
+    hookUserBookings();
+    hookTripSchedules();
+    hookAdminBookings();
 });

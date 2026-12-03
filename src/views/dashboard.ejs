@@ -1,0 +1,28 @@
+<%- include('./partials/header') %>
+<article class="user-dashboard">
+    <div class="dashboard-heading">
+        <p class="dashboard-eyebrow">Kizuna Rail Account</p>
+        <h1>Welcome, <%= currentUser.displayName %></h1>
+        <p>Your bookings associated with <%= currentUser.email %> appear here.</p>
+    </div>
+
+    <section class="dashboard-bookings" aria-labelledby="bookings-title">
+        <div class="dashboard-section-heading">
+            <div>
+                <p class="dashboard-eyebrow">Travel records</p>
+                <h2 id="bookings-title">Your bookings</h2>
+            </div>
+        </div>
+        <p id="bookings-loading" role="status">Loading your bookings…</p>
+        <p id="bookings-error" role="alert" hidden></p>
+        <p id="bookings-empty" hidden>No bookings are associated with your account yet.</p>
+        <ul id="bookings-list" class="dashboard-booking-list" aria-live="polite"></ul>
+    </section>
+
+    <nav class="dashboard-admin-links" aria-label="Administration">
+        <h2>Administration</h2>
+        <a href="/admin/bookings">Booking Admin</a>
+        <a href="/admin/users">User Admin</a>
+    </nav>
+</article>
+<%- include('./partials/footer') %>

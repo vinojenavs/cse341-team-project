@@ -1,4 +1,9 @@
-import { getDb } from '../db/connect.js';
+import {
+    getAllTrips,
+    getTripById,
+    getTripRegions,
+    getTripSeasons
+} from '../models/trips.js';
 
 export const homePage = (req, res) => res.render('home', { title: 'Kizuna Rail' });
 export const aboutPage = (req, res) => res.render('about', { title: 'About' });
@@ -7,11 +12,10 @@ export const trainsPage = (req, res) => res.render('trains', { title: 'Trains' }
 
 export const tripListPage = async (req, res, next) => {
     try {
-        const db = getDb();
         const [regions, trips, seasons] = await Promise.all([
-            db.collection('trips').distinct('region'),
-            db.collection('trips').find({}).toArray(),
-            db.collection('trips').distinct('bestSeason')
+            getTripRegions(),
+            getAllTrips(),
+            getTripSeasons()
         ]);
         return res.render('trips/list', { title: 'Scenic Train Trips', regions, trips, seasons });
     } catch (error) {
@@ -21,7 +25,7 @@ export const tripListPage = async (req, res, next) => {
 
 export const tripDetailsPage = async (req, res, next) => {
     try {
-        const details = await getDb().collection('trips').findOne({ id: req.params.tripId });
+        const details = await getTripById(req.params.tripId);
         if (!details) return res.status(404).render('errors/404', { title: 'Trip Not Found' });
         return res.render('trips/details', { title: 'Trip Details', details });
     } catch (error) {

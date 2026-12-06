@@ -1,0 +1,21 @@
+<%- include('./partials/header') %>
+
+<section>
+    <h1>Bookings Administration</h1>
+    <div id="bookings-admin-loading">Loading bookings...</div>
+    <div id="bookings-admin-error" hidden></div>
+    <table>
+        <thead>
+            <tr>
+                <th>Booking ID</th>
+                <th>Travel Day</th>
+                <th>Ticket Class</th>
+                <th>Passengers</th>
+                <th>Created</th>
+            </tr>
+        </thead>
+        <tbody id="bookings-admin-list"></tbody>
+    </table>
+</section>
+
+<%- include('./partials/footer') %>

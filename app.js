@@ -5,6 +5,8 @@ import pkg from './package.json' with { type: 'json' };
 import globalMiddleware from './src/middleware/global.js';
 import routes from './src/routes/router.js';
 import sessionMiddleware from './src/middleware/session.js';
+import swaggerUi from 'swagger-ui-express';
+import swaggerSpec from './swagger.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = Path.dirname(__filename);
@@ -31,6 +33,7 @@ app.set('trust proxy', 1);
 app.use(sessionMiddleware);
 
 app.use(globalMiddleware);
+app.use('/api_docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/', routes);
 
 // Catch requests that did not match a route.

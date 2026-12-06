@@ -5,6 +5,7 @@ import { getMyBookings, getAllBookings } from '../controllers/bookings.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from '../controllers/schedules.js';
 import { getAllTrains } from '../controllers/trains.js';
 import { requireApiLogin, requireApiRole } from '../middleware/auth.js';
+import { getTrainList } from '../controllers/trains.js';
 
 const router = Router();
 
@@ -153,5 +154,60 @@ router.get('/trips/:id/schedules', (req, res) => {
 
   return getSchedulesForTrip(req, res);
 });
+
+/**
+ * @openapi
+ * /api/trains:
+ *   get:
+ *     summary: Get one page of trains, sorted by name
+ *     tags:
+ *       - Trains
+ *     parameters:
+ *       - in: query
+ *         name: page
+ *           default: 1
+ *           description: The page number to return.
+ *       - in: query
+ *         name: limit
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 50
+ *           default: 10
+ *         description: How many trains to return on each page.
+ *     responses:
+ *       200:
+ *         description: A page of trains and details about the query. A page past the last page returns an empty list.
+ *         content:
+ *           application/json:
+ *             example:
+ *               trains:
+ *                 - id: kiha-261
+ *                   name: KiHa 261 North Scenic
+ *                   operator: JR Hokkaido
+ *                   type: Diesel Limited Express
+ *                   maxSpeedKmh: 120
+ *                   capacity: 290
+ *                   powerSource: Diesel
+ *               meta:
+ *                 page: 1
+ *                 limit: 10
+ *                 total: 4
+ *                 totalPages: 1
+ *                 hasPreviousPage: false
+ *                 hasNextPage: false
+ *                 sort: name
+ *                 filters: {}
+ *       400:
+ *         description: The page or limit value is not valid
+ *         content:
+ *           application/json:
+ *             example:
+ *               error: limit must be a whole number from 1 to 50.
+ *       500:
+ *         description: Failed to fetch trains
+ */
+router.get('/trains', getTrainList);
 
 export default router;

@@ -7,11 +7,52 @@
     </p>
 </section>
 
+<style>
+    .trains-pagination {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-block: 1.5rem;
+    }
+    .trains-pagination button {
+        padding: 0.5rem 1rem;
+        border: 0;
+        border-radius: 0.4rem;
+        background: var(--clr-primary, #7aa58c);
+        color: #fff;
+        font: inherit;
+        cursor: pointer;
+    }
+    .trains-pagination button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+    .trains-pagination select {
+        padding: 0.4rem 0.6rem;
+        border-radius: 0.4rem;
+        font: inherit;
+    }
+</style>
+
 <section class="trains-catalog">
     <div class="trains-state" id="trains-loading">Loading trains...</div>
     <div class="trains-state trains-error" id="trains-error" hidden></div>
 
     <div class="trains-grid" id="trains-list"></div>
+
+    <nav class="trains-pagination" id="trains-pagination" aria-label="Trains pages" hidden>
+        <button type="button" id="trains-prev">Previous</button>
+        <span id="trains-page-status" aria-live="polite"></span>
+        <button type="button" id="trains-next">Next</button>
+        <label for="trains-limit">Per page</label>
+        <select id="trains-limit">
+            <option value="2">2</option>
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+        </select>
+    </nav>
 
     <template id="train-card-template">
         <article class="train-card">

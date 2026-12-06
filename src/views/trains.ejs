@@ -8,6 +8,27 @@
 </section>
 
 <style>
+    .trains-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        margin-block: 1rem 1.5rem;
+    }
+    .trains-controls input,
+    .trains-controls select,
+    .trains-controls button {
+        padding: 0.45rem 0.7rem;
+        border-radius: 0.4rem;
+        font: inherit;
+    }
+    .trains-controls button {
+        border: 0;
+        background: var(--clr-primary, #7aa58c);
+        color: #fff;
+        cursor: pointer;
+    }
     .trains-pagination {
         display: flex;
         flex-wrap: wrap;
@@ -37,6 +58,35 @@
 </style>
 
 <section class="trains-catalog">
+    <form class="trains-controls" id="trains-controls" aria-label="Search, filter, and sort trains">
+        <label for="trains-search" class="visually-hidden">Search trains</label>
+        <input type="search" id="trains-search" name="q" placeholder="Search name, operator, notes...">
+
+        <label for="trains-type">Type</label>
+        <select id="trains-type" name="type">
+            <option value="">All types</option>
+        </select>
+
+        <label for="trains-power">Power</label>
+        <select id="trains-power" name="powerSource">
+            <option value="">All power sources</option>
+        </select>
+
+        <label for="trains-sort">Sort by</label>
+        <select id="trains-sort" name="sort">
+            <option value="name" selected>Name (A–Z)</option>
+            <option value="-name">Name (Z–A)</option>
+            <option value="-maxSpeedKmh">Top Speed (High–Low)</option>
+            <option value="maxSpeedKmh">Top Speed (Low–High)</option>
+            <option value="-capacity">Capacity (High–Low)</option>
+            <option value="capacity">Capacity (Low–High)</option>
+            <option value="type">Type</option>
+            <option value="powerSource">Power Source</option>
+        </select>
+
+        <button type="button" id="trains-reset">Reset</button>
+    </form>
+
     <div class="trains-state" id="trains-loading">Loading trains...</div>
     <div class="trains-state trains-error" id="trains-error" hidden></div>
 

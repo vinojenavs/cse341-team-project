@@ -1,0 +1,209 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Kizuna Rail API",
+    "version": "1.0.0",
+    "description": "API documentation for the Kizuna Rail application."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "sessionAuth": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "connect.sid"
+      }
+    }
+  },
+  "paths": {
+    "/api/me": {
+      "get": {
+        "summary": "Get current user information",
+        "tags": [
+          "User"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current user information"
+          },
+          "401": {
+            "description": "Authentication required"
+          }
+        }
+      }
+    },
+    "/api/trains": {
+      "get": {
+        "summary": "Get all trains",
+        "tags": [
+          "Trains"
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of trains"
+          },
+          "500": {
+            "description": "Failed to fetch trains"
+          }
+        }
+      }
+    },
+    "/api/bookings/mine": {
+      "get": {
+        "summary": "Get my bookings",
+        "tags": [
+          "Bookings"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of my bookings"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "500": {
+            "description": "Failed to fetch bookings"
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "get": {
+        "summary": "Get all bookings",
+        "tags": [
+          "Bookings"
+        ],
+        "security": [
+          {
+            "sessionAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of bookings"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Admin role required"
+          },
+          "500": {
+            "description": "Failed to fetch bookings"
+          }
+        }
+      }
+    },
+    "/api/ticket-classes": {
+      "get": {
+        "summary": "Get ticket classes, optionally only those available on one day",
+        "tags": [
+          "Ticket Classes"
+        ],
+        "parameters": [
+          {
+            "in": "query",
+            "name": "day",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "monday",
+                "tuesday",
+                "wednesday",
+                "thursday",
+                "friday",
+                "saturday",
+                "sunday"
+              ]
+            },
+            "description": "When given, only ticket classes available on this day are returned."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A list of ticket classes (standard, premium, first), cheapest first",
+            "content": {
+              "application/json": {
+                "example": [
+                  {
+                    "class": "first",
+                    "name": "First Class",
+                    "pricePerKm": 250,
+                    "amenities": [
+                      "Private compartment",
+                      "Multi-course meal"
+                    ],
+                    "description": "Ultimate luxury with private seating and full dining service",
+                    "availableDays": [
+                      "friday",
+                      "saturday",
+                      "sunday"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          "400": {
+            "description": "The day value is not a valid day name"
+          },
+          "500": {
+            "description": "Failed to fetch ticket classes"
+          }
+        }
+      }
+    },
+    "/api/trips/{id}/schedules": {
+      "get": {
+        "summary": "Get the schedules for a trip",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "month",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Schedules for the trip"
+          },
+          "400": {
+            "description": "Invalid month"
+          },
+          "500": {
+            "description": "Failed to fetch schedules"
+          }
+        }
+      }
+    }
+  },
+  "tags": []
+}

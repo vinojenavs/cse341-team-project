@@ -1,9 +1,85 @@
 // src/routes/api-routes.js
 import { Router } from 'express';
 import { getAllTicketClasses, getTicketClassesForDay } from '../controllers/ticket-classes.js';
+import { getMyBookings, getAllBookings } from '../controllers/bookings.js';
+import { getSchedulesForTrip, getSchedulesForTripAndMonth } from '../controllers/schedules.js';
+import { getAllTrains } from '../controllers/trains.js';
+import { requireApiLogin, requireApiRole } from '../middleware/auth.js';
 import { getTrainList } from '../controllers/trains.js';
 
 const router = Router();
+
+/**
+ * @openapi
+ * /api/me:
+ *   get:
+ *     summary: Get current user information
+ *     tags:
+ *       - User
+ *     security:
+ *       - sessionAuth: []
+ *     responses:
+ *       200:
+ *         description: Current user information
+ *       401:
+ *         description: Authentication required
+ */
+router.get('/me', requireApiLogin(), (req, res) => res.json({ user: req.session.user }));
+
+ /**
+ * @openapi
+ * /api/trains:
+ *   get:
+ *     summary: Get all trains
+ *     tags:
+ *       - Trains
+ *     responses:
+ *       200:
+ *         description: A list of trains
+ *       500:
+ *         description: Failed to fetch trains
+ */
+router.get('/trains', getAllTrains);
+
+/**
+ * @openapi
+ * /api/bookings/mine:
+ *   get:
+ *     summary: Get my bookings
+ *     tags:
+ *       - Bookings
+ *     security:
+ *       - sessionAuth: []
+ *     responses:
+ *       200:
+ *         description: A list of my bookings
+ *       401:
+ *         description: Authentication required
+ *       500:
+ *         description: Failed to fetch bookings
+ */
+router.get('/bookings/mine', requireApiLogin(), getMyBookings);
+
+/**
+ * @openapi
+ * /api/bookings:
+ *   get:
+ *     summary: Get all bookings
+ *     tags:
+ *       - Bookings
+ *     security:
+ *       - sessionAuth: []
+ *     responses:
+ *       200:
+ *         description: A list of bookings
+ *       401:
+ *         description: Authentication required
+ *       403:
+ *         description: Admin role required
+ *       500:
+ *         description: Failed to fetch bookings
+ */
+router.get('/bookings', requireApiRole('admin'), getAllBookings);
 
 /**
  * @openapi
@@ -47,6 +123,40 @@ router.get('/ticket-classes', (req, res) => {
 
 /**
  * @openapi
+ * /api/trips/{id}/schedules:
+ *   get:
+ *     summary: Get the schedules for a trip
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *       - in: query
+ *         name: month
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *           maximum: 12
+ *     responses:
+ *       200:
+ *         description: Schedules for the trip
+ *       400:
+ *         description: Invalid month
+ *       500:
+ *         description: Failed to fetch schedules
+ */
+router.get('/trips/:id/schedules', (req, res) => {
+  if (req.query.month !== undefined) {
+    return getSchedulesForTripAndMonth(req, res);
+  }
+
+  return getSchedulesForTrip(req, res);
+});
+
+/**
+ * @openapi
  * /api/trains:
  *   get:
  *     summary: Get one page of trains, sorted by name
@@ -55,12 +165,8 @@ router.get('/ticket-classes', (req, res) => {
  *     parameters:
  *       - in: query
  *         name: page
- *         required: false
- *         schema:
- *           type: integer
- *           minimum: 1
  *           default: 1
- *         description: The page number to return.
+ *           description: The page number to return.
  *       - in: query
  *         name: limit
  *         required: false

@@ -3,7 +3,6 @@ import { Router } from 'express';
 import { getAllTicketClasses, getTicketClassesForDay } from '../controllers/ticket-classes.js';
 import { getMyBookings, getAllBookings } from '../controllers/bookings.js';
 import { getSchedulesForTrip, getSchedulesForTripAndMonth } from '../controllers/schedules.js';
-import { getAllTrains } from '../controllers/trains.js';
 import { requireApiLogin, requireApiRole } from '../middleware/auth.js';
 import { getTrainList } from '../controllers/trains.js';
 
@@ -25,21 +24,6 @@ const router = Router();
  *         description: Authentication required
  */
 router.get('/me', requireApiLogin(), (req, res) => res.json({ user: req.session.user }));
-
- /**
- * @openapi
- * /api/trains:
- *   get:
- *     summary: Get all trains
- *     tags:
- *       - Trains
- *     responses:
- *       200:
- *         description: A list of trains
- *       500:
- *         description: Failed to fetch trains
- */
-router.get('/trains', getAllTrains);
 
 /**
  * @openapi
@@ -165,8 +149,12 @@ router.get('/trips/:id/schedules', (req, res) => {
  *     parameters:
  *       - in: query
  *         name: page
+ *         required: false
+ *         schema:
+ *           type: integer
+ *           minimum: 1
  *           default: 1
- *           description: The page number to return.
+ *         description: The page number to return.
  *       - in: query
  *         name: limit
  *         required: false
